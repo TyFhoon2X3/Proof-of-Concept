@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  # -----------------------------------------------
+  # 1. กล่อง Database (PostgreSQL)
+  # -----------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: taskboard_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # -----------------------------------------------
+  # 2. กล่อง Backend (Express.js)
+  # -----------------------------------------------
+  server:
+    build: ./server
+    container_name: taskboard_server
+    ports:
+      - "${SERVER_PORT}:5000"
+    environment:
+      PORT: 5000
+      # สังเกตตรงนี้: Docker เอาค่าจาก .env มาต่อเป็น DATABASE_URL ส่งเข้า Express ให้เองอัตโนมัติ
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    depends_on:
+      - postgres
+
+  # -----------------------------------------------
+  # 3. กล่อง Frontend (React)
+  # -----------------------------------------------
+  client:
+    build: ./client
+    container_name: taskboard_client
+    ports:
+      - "${CLIENT_PORT}:5173"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    depends_on:
+      - server
+
+volumes:
+  postgres_data:
+   
+
+     
