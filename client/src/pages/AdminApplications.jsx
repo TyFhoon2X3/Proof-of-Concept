@@ -429,6 +429,12 @@ function AdminApplications() {
                   {selectedApp.reason}
                 </div>
               </div>
+              <div style={{ ...styles.detailItem, gridColumn: 'span 2' }}>
+                <span style={styles.detailLabel}>เหตุผลความจำเป็น</span>
+                <div style={{ padding: '0.8rem', backgroundColor: '#f7fafc', borderRadius: '8px', border: '1px solid #e2e8f0', marginTop: '0.4rem', whiteSpace: 'pre-line' }}>
+                  {selectedApp.remarks || 'ไม่มีหมายเหตุจากแอดมิน'}
+                </div>
+              </div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
