@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/axios'; // ดึง Axios Instance ที่เราตั้งค่าไว้มาใช้
+import api from '../api/axios';
 
 function Login() {
   const [formData, setFormData] = useState({
@@ -12,14 +12,13 @@ function Login() {
 
   const navigate = useNavigate();
 
-  // If already logged in, redirect to dashboard
+  // หากล็อกอินอยู่แล้ว ให้นำทางไป dashboard ทันที
   React.useEffect(() => {
     if (localStorage.getItem('token')) {
       navigate('/dashboard');
     }
   }, [navigate]);
 
-  // จัดการการพิมพ์ในช่อง Input
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -27,28 +26,26 @@ function Login() {
     });
   };
 
-  // จัดการเมื่อกดปุ่ม เข้าสู่ระบบ (Submit Form)
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
     try {
-      // 💡 ยิง API เข้าสู่ระบบ (ส่ง password ใน key password_hash ให้ตรงกับ Controller)
       const response = await api.post('/users/login', {
         username: formData.username,
         password_hash: formData.password,
       });
 
-      // 1. เก็บ Token และข้อมูล User ไว้ใน localStorage
+      // 1. บันทึก Token และข้อมูล User
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('user', JSON.stringify(response.data.user));
 
-      // 2. ล็อกอินสำเร็จ นำทางไปหน้า Dashboard หรือ Application
+      // 2. นำทางไปหน้า Dashboard
       navigate('/dashboard');
     } catch (err) {
       console.error('❌ Login failed:', err);
-      if (err.response && err.response.data && err.response.data.message) {
+      if (err.response?.data?.message) {
         setError(err.response.data.message);
       } else {
         setError('ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้');
@@ -56,6 +53,11 @@ function Login() {
     } finally {
       setLoading(false);
     }
+  };
+
+  // ฟังก์ชันสำหรับกดย้อนกลับไปหน้าหลัก
+  const handleBack = () => {
+    navigate('/');
   };
 
   return (
@@ -94,6 +96,7 @@ function Login() {
             />
           </div>
 
+          {/* ปุ่มเข้าสู่ระบบ */}
           <button
             type="submit"
             disabled={loading}
@@ -104,6 +107,15 @@ function Login() {
             }}
           >
             {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
+          </button>
+
+          {/* ปุ่มย้อนกลับ (กำหนด type="button" เพื่อไม่ให้ trigger form submit) */}
+          <button
+            type="button"
+            onClick={handleBack}
+            style={styles.secondaryButton}
+          >
+            ย้อนกลับไปหน้าหลัก
           </button>
         </form>
       </div>
@@ -190,6 +202,17 @@ const styles = {
     fontWeight: '700',
     transition: 'background-color 0.2s',
     boxShadow: '0 8px 18px rgba(29, 78, 216, 0.18)',
+  },
+  secondaryButton: {
+    padding: '0.85rem',
+    backgroundColor: '#f1f5f9',
+    color: '#475569',
+    border: '1px solid #cbd5e1',
+    borderRadius: '10px',
+    fontSize: '0.95rem',
+    fontWeight: '600',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
   },
   errorMessage: {
     padding: '0.8rem',
