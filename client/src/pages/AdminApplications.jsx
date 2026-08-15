@@ -93,14 +93,16 @@ function AdminApplications() {
   };
 
   // Filtered applications
-  const filteredApps = applications.filter((app) => {
-    const matchSearch =
-      app.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      app.student_id.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchStatus = filterStatus ? app.status === filterStatus : true;
-    const matchType = filterType ? app.scholarship_type_id.toString() === filterType : true;
-    return matchSearch && matchStatus && matchType;
-  });
+  const filteredApps = [...applications]
+    .sort((a, b) => Number(a.id) - Number(b.id))
+    .filter((app) => {
+      const matchSearch =
+        app.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        app.student_id.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchStatus = filterStatus ? app.status === filterStatus : true;
+      const matchType = filterType ? app.scholarship_type_id.toString() === filterType : true;
+      return matchSearch && matchStatus && matchType;
+    });
 
   const totalPages = Math.ceil(filteredApps.length / itemsPerPage) || 1;
   const indexOfLastItem = currentPage * itemsPerPage;
