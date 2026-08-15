@@ -4,8 +4,6 @@ import api from '../api/axios';
 import Swal from 'sweetalert2';
 import THAI_BANKS from '../constants/banks';
 
-
-
 function ApplyScholarship() {
   const navigate = useNavigate();
   const [types, setTypes] = useState([]);
@@ -24,11 +22,9 @@ function ApplyScholarship() {
     bank_name: '',
     bank_account_number: '',
     reason: '',
-
     pdpa_consent: false,
   });
 
-  // โหลดประเภททุนการศึกษาเมื่อเปิดหน้าเว็บ
   useEffect(() => {
     api.get('/scholarship-types')
       .then((res) => {
@@ -48,10 +44,30 @@ function ApplyScholarship() {
     });
   };
 
+  const handleOpenPdpaModal = () => {
+    Swal.fire({
+      title: '<strong>ข้อตกลงและนโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)</strong>',
+      html: `
+        <div style="text-align: left; font-size: 0.9rem; line-height: 1.6; color: #334155; max-height: 300px; overflow-y: auto; padding: 0.5rem;">
+          <p><strong>1. วัตถุประสงค์ในการเก็บรวบรวมข้อมูล</strong><br/>
+          มหาวิทยาลัยและคณะกรรมการทุนการศึกษาจะเก็บรวบรวม ใช้ และประมวลผลข้อมูลส่วนบุคคลของท่าน (เช่น ข้อมูลประวัติการศึกษา ข้อมูลบัญชีธนาคาร และข้อมูลทางการเงิน) เพื่อวัตถุประสงค์ในการพิจารณาคัดเลือก จัดสรรทุนการศึกษา และดำเนินการจ่ายเงินทุนเท่านั้น</p>
+          
+          <p><strong>2. การเปิดเผยข้อมูลส่วนบุคคล</strong><br/>
+          ข้อมูลของท่านจะไม่ถูกเปิดเผยต่อบุคคลภายนอก ยกเว้นหน่วยงานที่เกี่ยวข้องกับการจัดสรรทุน สถาบันการเงินที่เกี่ยวข้อง หรือตามที่กฎหมายกำหนด</p>
+          
+          <p><strong>3. สิทธิของเจ้าของข้อมูล</strong><br/>
+          ท่านมีสิทธิ์ในการเข้าถึง ขอแก้ไข หรือขอลบข้อมูลส่วนบุคคลของท่านตามที่พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 กำหนด</p>
+        </div>
+      `,
+      confirmButtonText: 'รับทราบ',
+      confirmButtonColor: '#1d4ed8',
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.pdpa_consent) {
-      setError('กรุณาติ๊กยินยอมเงื่อนไข PDPA ก่อนส่งข้อมูล');
+      setError('กรุณาอ่านและติ๊กยินยอมเงื่อนไข PDPA ก่อนส่งข้อมูล');
       return;
     }
 
@@ -69,7 +85,6 @@ function ApplyScholarship() {
     } finally {
       setLoading(false);
     }
-
   };
 
   return (
@@ -122,34 +137,32 @@ function ApplyScholarship() {
               <label style={styles.label}>จำนวนเงินที่ขอ (บาท) *</label>
               <input type="number" name="requested_amount" value={form.requested_amount} onChange={handleChange} required placeholder="เช่น 15000" style={styles.input} />
             </div>
-            <div style={styles.inputGroup}>
-            <label style={styles.label}>ชื่อธนาคาร (สำหรับรับเงินโอน) <span style={styles.required}>*</span></label>
-            <select
-              name="bank_name"
-              value={form.bank_name}
-              onChange={handleChange}
-              required
-              style={styles.input}
-            >
-              <option value="">เลือกธนาคาร...</option>
-              {THAI_BANKS.map((bank) => (
-                <option key={bank} value={bank}>{bank}</option>
-              ))}
-            </select>
-          </div>
-
-
-          <div style={styles.inputGroup}>
-            <label style={styles.label}>เลขที่บัญชีธนาคาร <span style={styles.required}>*</span></label>
-            <input
-              type="text"
-              name="bank_account_number"
-              value={form.bank_account_number} 
-              onChange={handleChange} 
-              required 
-              placeholder="xxx-x-xxxxx-x" 
-              style={styles.input} 
-            />
+            <div>
+              <label style={styles.label}>ชื่อธนาคาร (สำหรับรับเงินโอน) *</label>
+              <select
+                name="bank_name"
+                value={form.bank_name}
+                onChange={handleChange}
+                required
+                style={styles.input}
+              >
+                <option value="">เลือกธนาคาร...</option>
+                {THAI_BANKS.map((bank) => (
+                  <option key={bank} value={bank}>{bank}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label style={styles.label}>เลขที่บัญชีธนาคาร *</label>
+              <input
+                type="text"
+                name="bank_account_number"
+                value={form.bank_account_number} 
+                onChange={handleChange} 
+                required 
+                placeholder="xxx-x-xxxxx-x" 
+                style={styles.input} 
+              />
             </div>
           </div>
 
@@ -158,9 +171,32 @@ function ApplyScholarship() {
             <textarea name="reason" value={form.reason} onChange={handleChange} rows="4" required placeholder="อธิบายเหตุผลหรือความเดือดร้อนทางการเงิน..." style={{ ...styles.input, width: '100%', minHeight: '110px', resize: 'vertical' }} />
           </div>
 
-          <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
-            <input type="checkbox" id="pdpa" name="pdpa_consent" checked={form.pdpa_consent} onChange={handleChange} style={{ accentColor: '#1d4ed8', width: '18px', height: '18px' }} />
-            <label htmlFor="pdpa" style={{ fontSize: '0.9rem', color: '#475569' }}>ข้าพเจ้ายินยอมให้จัดเก็บและใช้ข้อมูลส่วนบุคคลตามนโยบาย PDPA</label>
+          {/* ส่วนแสดงข้อความ PDPA และ Checkbox */}
+          <div style={styles.pdpaContainer}>
+            <div style={styles.pdpaHeader}>
+              <span style={styles.pdpaTitle}>📋 ข้อกำหนดและความยินยอมตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)</span>
+              <button type="button" onClick={handleOpenPdpaModal} style={styles.linkButton}>
+                อ่านฉบับเต็ม
+              </button>
+            </div>
+            
+            <div style={styles.pdpaContentBox}>
+              ข้าพเจ้ายินยอมให้สถานศึกษาจัดเก็บ รวบรวม ใช้ และประมวลผลข้อมูลส่วนบุคคลและข้อมูลการศึกษาที่ระบุไว้ในแบบฟอร์มนี้ เพื่อประกอบการพิจารณาคัดเลือกและจัดสรรทุนการศึกษา รวมถึงยินยอมให้เปิดเผยข้อมูลแก่คณะกรรมการพิจารณาทุนและสถาบันการเงินที่เกี่ยวข้องเพื่อการจ่ายเงินทุนตามขั้นตอน
+            </div>
+
+            <div style={styles.checkboxContainer}>
+              <input 
+                type="checkbox" 
+                id="pdpa" 
+                name="pdpa_consent" 
+                checked={form.pdpa_consent} 
+                onChange={handleChange} 
+                style={styles.checkbox} 
+              />
+              <label htmlFor="pdpa" style={styles.checkboxLabel}>
+                ข้าพเจ้าได้อ่านและเข้าใจข้อกำหนดข้างต้น และ<strong>ยินยอม</strong>ให้ประมวลผลข้อมูลส่วนบุคคลตามเงื่อนไขที่ระบุ *
+              </label>
+            </div>
           </div>
 
           <button type="submit" disabled={loading} style={styles.submitBtn}>
@@ -221,6 +257,64 @@ const styles = {
     color: '#0f172a',
     fontSize: '0.98rem',
     outline: 'none',
+  },
+  pdpaContainer: {
+    marginTop: '1.25rem',
+    padding: '1.2rem',
+    backgroundColor: '#f8fafc',
+    borderRadius: '12px',
+    border: '1px solid #e2e8f0',
+  },
+  pdpaHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '0.6rem',
+  },
+  pdpaTitle: {
+    fontWeight: '700',
+    fontSize: '0.9rem',
+    color: '#1e293b',
+  },
+  linkButton: {
+    background: 'none',
+    border: 'none',
+    color: '#2563eb',
+    fontSize: '0.85rem',
+    fontWeight: '600',
+    cursor: 'pointer',
+    textDecoration: 'underline',
+    padding: 0,
+  },
+  pdpaContentBox: {
+    maxHeight: '90px',
+    overflowY: 'auto',
+    backgroundColor: '#ffffff',
+    padding: '0.8rem',
+    borderRadius: '8px',
+    border: '1px solid #e2e8f0',
+    fontSize: '0.85rem',
+    color: '#475569',
+    lineHeight: '1.5',
+    marginBottom: '0.9rem',
+  },
+  checkboxContainer: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: '0.6rem',
+  },
+  checkbox: {
+    accentColor: '#1d4ed8',
+    width: '18px',
+    height: '18px',
+    marginTop: '2px',
+    cursor: 'pointer',
+  },
+  checkboxLabel: {
+    fontSize: '0.88rem',
+    color: '#334155',
+    lineHeight: '1.4',
+    cursor: 'pointer',
   },
   submitBtn: {
     marginTop: '1.5rem',
