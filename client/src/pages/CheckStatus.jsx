@@ -25,11 +25,24 @@ function CheckStatus() {
     }
   };
 
-  const getStatusBadge = (status) => {
+  const getStatusBadge = (status, updatedAt) => {
+    const updatedDate = updatedAt ? new Date(updatedAt).toLocaleDateString('th-TH') : null;
+
     switch (status) {
-      case 'APPROVED': return <span style={{ ...styles.badge, backgroundColor: '#c6f6d5', color: '#22543d' }}>✅ อนุมัติแล้ว</span>;
-      case 'REJECTED': return <span style={{ ...styles.badge, backgroundColor: '#fed7d7', color: '#742a2a' }}>❌ ไม่อนุมัติ</span>;
-      default: return <span style={{ ...styles.badge, backgroundColor: '#feebc8', color: '#744210' }}>⏳ กำลังพิจารณา</span>;
+      case 'APPROVED':
+        return (
+          <span style={{ ...styles.badge, backgroundColor: '#c6f6d5', color: '#22543d' }}>
+            ✅ อนุมัติแล้ว{updatedDate ? ` • อัปเดตเมื่อ: ${updatedDate}` : ''}
+          </span>
+        );
+      case 'REJECTED':
+        return (
+          <span style={{ ...styles.badge, backgroundColor: '#fed7d7', color: '#742a2a' }}>
+            ❌ ไม่อนุมัติ{updatedDate ? ` • อัปเดตเมื่อ: ${updatedDate}` : ''}
+          </span>
+        );
+      default:
+        return <span style={{ ...styles.badge, backgroundColor: '#feebc8', color: '#744210' }}>⏳ กำลังพิจารณา</span>;
     }
   };
 
@@ -60,7 +73,7 @@ function CheckStatus() {
                 <div key={item.id} style={styles.itemCard}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                     <h3 style={{ margin: 0, color: '#0f172a' }}>{item.scholarship_type_name || 'ทุนการศึกษา'}</h3>
-                    {getStatusBadge(item.status)}
+                    {getStatusBadge(item.status, item.updated_at)}
                   </div>
                   <p style={{ margin: '0.8rem 0', color: '#475569', lineHeight: 1.6 }}>
                     <strong>ชื่อผู้ขอ:</strong> {item.full_name} | <strong>จำนวนเงิน:</strong> {Number(item.requested_amount).toLocaleString()} บาท
@@ -68,9 +81,19 @@ function CheckStatus() {
                   <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>
                     ยื่นคำขอเมื่อ: {new Date(item.created_at).toLocaleDateString('th-TH')}
                   </p>
-                  {item.remarks && (
+                 
+                  {(item.reason || item.remarks) && (
                     <div style={styles.remarkBox}>
-                      <strong>หมายเหตุจากเจ้าหน้าที่:</strong> {item.remarks}
+                      {item.reason && (
+                        <div style={{ marginBottom: item.remarks ? '0.35rem' : 0 }}>
+                          <strong>เหตุผล:</strong> {item.reason}
+                        </div>
+                      )}
+                      {item.remarks && (
+                        <div>
+                          <strong>หมายเหตุจากเจ้าหน้าที่:</strong> {item.remarks}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
