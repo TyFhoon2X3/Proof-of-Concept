@@ -10,6 +10,7 @@ import ScholarshipTypeManagement from './pages/ScholarshipTypeManagement';
 import NotFound from './pages/NotFound';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import RegisterAdmin from './pages/RegisterAdmin';
 
 function AppLayout() {
   const location = useLocation();
@@ -29,6 +30,8 @@ function AppLayout() {
         <Route path="/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
         <Route path="/admin/applications" element={<ProtectedRoute><AdminApplications /></ProtectedRoute>} />
         <Route path="/scholarship-types" element={<ProtectedRoute><ScholarshipTypeManagement /></ProtectedRoute>} />
+        {/* Admin Role */}
+        <Route path="/admin/register" element={<ProtectedRoute><RegisterAdmin /></ProtectedRoute>} />
 
         {/* 404 Not Found */}
         <Route path="*" element={<NotFound />} />

@@ -28,6 +28,7 @@ function Navbar() {
     { to: '/dashboard', label: 'Dashboard' },
     { to: '/admin/applications', label: 'จัดการคำขอทุน' },
     { to: '/scholarship-types', label: 'จัดการประเภททุน' },
+    { to: '/admin/register', label: 'ลงทะเบียนเจ้าหน้าที่' },
     { to: '/', label: 'กลับหน้าแรก (มุมมองนักศึกษา)' },
   ];
 

@@ -1,17 +1,18 @@
 const express = require('express');
 const router = express.Router();
 const { getAllUsers, getUserById, createUser,updateUser,loginUser } = require('../controller/userController');
+const onlyAdminMiddleware = require("../Middleware/onlyadminMiddleware");
 
 // Get all users
-router.get('/', getAllUsers);
+router.get('/', onlyAdminMiddleware, getAllUsers);
 
 // Get user by ID
-router.get('/:id', getUserById);
+router.get('/:id', onlyAdminMiddleware, getUserById);
 
 // Create a new user
-router.post('/', createUser);
+router.post('/register', onlyAdminMiddleware, createUser);
 
-router.put('/:id', updateUser);
+router.put('/:id', onlyAdminMiddleware, updateUser);
 
 router.post('/login', loginUser);
 
