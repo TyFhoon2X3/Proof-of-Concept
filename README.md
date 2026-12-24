@@ -17,7 +17,7 @@
 |---|---|
 | **URL** | [http://localhost:5173/](http://localhost:5173/) |
 | **Username** | `admin` |
-| **Password** | `password123` |
+| **Password** | `password123` |   
 
 ---
 
